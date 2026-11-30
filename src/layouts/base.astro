@@ -67,13 +67,12 @@ const imageUrl = new URL(image, Astro.site).href
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-MQZ5TSC5');</script>
-    <!-- Book a demo: keep the campaign a visitor landed with (utm_* in the URL) for the booking form to send on (utils/booking.ts). -->
-    <script is:inline>
-      try {
-        const utm = [...new URLSearchParams(location.search)].filter(([key]) => key.startsWith('utm_'))
-        if (utm.length) sessionStorage.setItem('cs-utm', JSON.stringify(Object.fromEntries(utm)))
-      } catch {
-        // Storage blocked: the form still reads the booking page's own URL.
+    <script>
+      import { forwardCampaign, rememberCampaign } from '../utils/campaign'
+
+      rememberCampaign()
+      for (const type of ['click', 'auxclick', 'contextmenu']) {
+        document.addEventListener(type, forwardCampaign, { capture: true })
       }
     </script>
     <title>{title}</title>

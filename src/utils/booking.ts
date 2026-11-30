@@ -3,6 +3,7 @@
  * booking API (pages/api/slots.ts, pages/api/book.ts), plus the client's calls
  * and the formatting that shows a slot in the visitor's own time zone.
  */
+import { readCampaign } from './campaign'
 
 /** How long a demo runs, in minutes — the page, the ticket and the calendar event all say so. */
 export const DEMO_MINUTES = 30
@@ -37,21 +38,10 @@ export const UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term',
 
 export type Utm = Partial<Record<(typeof UTM_KEYS)[number], string>>
 
-/** The campaign the visitor arrived with: the booking page's own utm_* parameters, or those kept from their landing page (layouts/base.astro). */
+/** The visitor's campaign fields mapped by the booking webhook. */
 export function campaign(): Utm {
-  let kept: Record<string, unknown> = {}
-  try {
-    kept = JSON.parse(sessionStorage.getItem('cs-utm') ?? '{}')
-  } catch {
-    // Storage blocked or garbled: the URL alone will do.
-  }
-  const here = new URLSearchParams(location.search)
-  return Object.fromEntries(
-    UTM_KEYS.flatMap((key) => {
-      const value = here.get(key) ?? kept[key]
-      return typeof value === 'string' && value ? [[key, value]] : []
-    }),
-  )
+  const current = readCampaign()
+  return Object.fromEntries(UTM_KEYS.flatMap((key) => current[key] ? [[key, current[key]]] : []))
 }
 
 export type Booking = {
