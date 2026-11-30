@@ -5,7 +5,6 @@ import Wordmark from '../components/wordmark'
 import { cn } from '../utils/cn'
 import { demoPage } from '../utils/contact'
 import { navigation } from '../content/navigation'
-import MotionToggle from '../components/motion-toggle'
 
 /**
  * The Figma navbar (Version=02): a floating Paper pill 24px from the top (20px
@@ -120,7 +119,6 @@ function MobileNavigation({ cta }: { cta: string }) {
               <a key={id} id={`header-mobile-${id}`} href={href} onClick={() => setOpen(false)} data-track="nav_click" data-track-location="mobile_header" className="border-b border-line py-5 text-h3 font-medium hover:text-muted">{label}</a>
             ))}
           </nav>
-          <MotionToggle className="mb-6 self-start text-muted" />
           <LinkButton href={cta} id="header-mobile-get-in-touch" onClick={() => setOpen(false)} data-track="get_in_touch_click" data-track-location="mobile_header" full className="mt-auto">Book a demo</LinkButton>
         </Dialog.Popup>
       </Dialog.Portal>

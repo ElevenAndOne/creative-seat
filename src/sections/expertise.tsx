@@ -2,7 +2,6 @@ import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useRef } from 'react'
-import { useAnimationsPaused } from '../hooks/useMotionPreference'
 import { Section } from '../components/base/section'
 import Heading from '../components/heading'
 
@@ -57,7 +56,7 @@ const ROWS: Item[][] = [
 /** Drift direction per row (−1 leftward). */
 const DRIFT = [-1, 1, -1]
 /**
- * Where each row rests (server render, paused, and the loop's first frame): the
+ * Each row's position on the server and the loop's first frame: the
  * left edge of its first item, in px from the viewport's left edge, as Figma
  * places it at 1440 (container 120 + gutter 40 + the row's own x).
  */
@@ -82,13 +81,8 @@ const startTransform = (r: number) =>
  */
 export default function Expertise() {
   const root = useRef<HTMLDivElement>(null)
-  const paused = useAnimationsPaused()
 
   useGSAP(() => {
-    if (paused) {
-      gsap.set('[data-reveal]', { autoAlpha: 1, y: 0 })
-      return
-    }
     gsap.from('[data-reveal]', {
       autoAlpha: 0,
       y: 40,
@@ -142,7 +136,7 @@ export default function Expertise() {
         row.removeEventListener('pointerleave', resume)
       })
     }
-  }, { scope: root, dependencies: [paused], revertOnUpdate: true })
+  }, { scope: root })
 
   return (
     // At least 90% of the screen tall, the heading and rows centred in it.
@@ -157,9 +151,7 @@ export default function Expertise() {
           {SERVICE_LABELS.map((label) => <li key={label}>{label}</li>)}
         </ul>
 
-        {/* The same three rows render on the server, paused and playing, so the
-            section's height never changes (and in-page anchors land true):
-            paused, each row simply stands still at its starting offset. */}
+        {/* The same three rows render before and during playback, keeping the section's height fixed. */}
         <div
           data-reveal
           aria-hidden="true"

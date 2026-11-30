@@ -2,7 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import type { Project } from '../content'
-import { useReducedMotion } from '../hooks/useMotionPreference'
+import { useMediaFlag } from '../hooks/useMediaFlag'
 import { cn } from '../utils/cn'
 import LinkButton from './link-button'
 import ProjectMedia from './project-media'
@@ -52,7 +52,7 @@ type ProjectViewerProps = {
 export default function ProjectViewer({ projects, index, origin, onNavigate, onClose, returnFocus }: ProjectViewerProps) {
   const trackRef = useRef<HTMLDivElement>(null)
   const navigationTimer = useRef<number | null>(null)
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useMediaFlag('(prefers-reduced-motion: reduce)')
   const [transition, setTransition] = useState({ index, pending: false })
   // A controlled project change starts a fresh transition, including a hash
   // change or a close followed by reopening the same project.

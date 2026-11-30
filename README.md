@@ -8,7 +8,7 @@ Marketing site for Creative Seat — "Increase your brand's creative capability.
 - **[@astrojs/react](https://docs.astro.build/en/guides/integrations-guide/react/)** — React islands for the interactive sections
 - **React 19** + TypeScript
 - **Tailwind CSS v4** — via the `@tailwindcss/vite` plugin, registered under `vite.plugins` in `astro.config.mjs`
-- **Motion** — hero intro and card carousel, cookie banner, project viewer
+- **Motion** — cookie banner, calculator, project viewer and other UI transitions
 - **Base UI** (`@base-ui/react`) — unstyled primitives (accordion, etc.)
 - **Fontsource** — self-hosted Golos Text and Instrument Serif
 - **[@astrojs/vercel](https://docs.astro.build/en/guides/integrations-guide/vercel/)** — pages stay prerendered; only the booking API runs as a Vercel function
@@ -63,7 +63,7 @@ creative-seat/
     │   ├── projects.json
     │   ├── testimonials.json
     │   └── logos.json
-    ├── hooks/            # booking workflow, ambient media, motion preferences, currency, media queries
+    ├── hooks/            # booking workflow, ambient media, currency, media queries
     ├── utils/            # cn (class merge), analytics, structured data, booking contract + shared field constraints
     └── index.css         # Tailwind v4 entry, design tokens, breakpoints
 ```
@@ -75,7 +75,7 @@ Build output goes to `dist/`, as before.
 `src/pages/index.astro` renders every section, but each one hydrates differently:
 
 - **Static, zero JS** — `pitch`, `benefits`, `testimonials`, `expertise`, `footer` are rendered to plain HTML with no client directive. Buttons are pure CSS, and so is the benefit cards' Superside-style hover (the card lifts, its caption band grows up into the photo and the description opens).
-- **`client:load`** — `header` and `hero` hydrate immediately, since they're visible on first paint (on `/book-a-demo`, the header and the booking screen). The hero is one viewport tall (`100dvh`): copy, a 3D card fan of project imagery (`components/hero-stack.tsx` — real perspective and depth-sorting, draggable with a capped throw, advancing by itself every few seconds), and an endless, edge-faded marquee of client logos along the bottom.
+- **`client:load`** — `header` and `hero` hydrate immediately (on `/book-a-demo`, the header and the booking screen). The hero entrance and logo marquee start in CSS. The work strip drifts in the scroll direction and plays its muted videos while they are visible.
 - **`client:idle`** — `projects` hydrates once the page is idle rather than on scroll, so a `#work-<slug>` deep link can open its project viewer straight away. `pricing` too, so the visitor's currency is known before they reach it. `cta` too: its chair is picked in the browser, so it's chosen and its images queued before the visitor scrolls down. The cookie banner (in the layout) also loads on idle.
 - **`client:visible={{ rootMargin: '200px' }}`** — these hydrate slightly before they scroll into view:
   - `team`: a multiplayer canvas where four collaborator cursors drag a client's landing page together, piece by piece, then undo and rebuild. Hovering adds your own "You" cursor, and you can tug the pieces. The page's model is a transparent character loop (`public/videos/character-craig.webm`, with an HEVC-alpha `.mov` for Safari) that only plays while on screen.
@@ -141,7 +141,7 @@ Breakpoints are desktop-first custom variants — `tablet:` (≤992px), `landsca
 
 ## Motion and keyboard
 
-The hero's “Pause animations” control and the mobile menu share a session-persisted preference across independently hydrated islands. OS reduced-motion settings always take priority. Ambient videos, hero cards, process cycling, GSAP rows, team choreography and the sketch respect it; reduced-mode services become a complete static list. Explicit video playback stays user-controlled. A skip link focuses the main content, the mobile navigation uses Base UI Dialog focus management, and FAQ triggers support arrows, Home and End.
+Decorative animations start automatically. The hero logo marquee pauses on devices that support hover, and ambient videos play while visible. The project viewer, showreel dialog and booking screen respect the OS reduced-motion preference for their transitions. A skip link focuses the main content, the mobile navigation uses Base UI Dialog focus management, and FAQ triggers support arrows, Home and End.
 
 ## Browser regression checks
 
@@ -153,4 +153,4 @@ npx --package @playwright/cli playwright-cli run-code "$(cat scripts/verify-ui.j
 npx --package @playwright/cli playwright-cli run-code "$(cat scripts/verify-video.js)"
 ```
 
-These cover responsive navigation, keyboard focus, FAQ, calculator reset, portfolio transition cancellation, booking validation/recovery/timeouts, motion preferences and video failure/retry. Booking POSTs and video responses are mocked. The booking fixture dates are deliberately fixed for reproducible calendar assertions. Run `npm run lint` and `npm run build` for the static checks. Audit decisions, scores and verification boundaries are recorded in [docs/quality-audit.md](docs/quality-audit.md).
+These cover responsive navigation, keyboard focus, FAQ, calculator totals, portfolio transition cancellation, booking validation/recovery/timeouts, hero autoplay and video failure/retry. Booking POSTs and video responses are mocked. The booking fixture dates are deliberately fixed for reproducible calendar assertions. Run `npm run lint` and `npm run build` for the static checks. Audit decisions, scores and verification boundaries are recorded in [docs/quality-audit.md](docs/quality-audit.md).

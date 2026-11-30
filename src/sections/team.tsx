@@ -40,9 +40,8 @@ export default function NoHiring() {
    tip at that point of the window. The card sits in the same place in every
    step after the brief, so the scenes cross-fade around it.
 
-   It plays whatever the visitor's motion setting (reduced motion, or the
-   site's pause control): the owner wants the story seen. Server-rendered as
-   the finished state, every step ticked and the page live, until it starts.
+   The pipeline starts automatically. The server renders the finished state
+   with every step ticked and the page live.
    ------------------------------------------------------------------------- */
 
 /** The sample client's own palette — their colours in a depiction of their work, not Creative Seat's. */

@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { track, updateConsent } from '../utils/analytics'
 import { pillClass } from './pill'
-import { useAnimationsPaused } from '../hooks/useMotionPreference'
 
 /** Read inline by layouts/base.astro too, to restore consent before the Google tag configures. */
 const STORAGE_KEY = 'cs-consent'
@@ -51,7 +50,6 @@ function subscribe(listener: () => void) {
  * never see it flash.
  */
 export default function CookieBanner() {
-  const paused = useAnimationsPaused()
   const choice = useSyncExternalStore(subscribe, read, () => null)
   // Counts reopenings, so each click on a settings control moves focus in again.
   const [reopened, setReopened] = useState(0)
@@ -89,10 +87,10 @@ export default function CookieBanner() {
           role="region"
           aria-labelledby="cookie-banner-title"
           className="fixed bottom-5 left-5 z-[60] w-[24rem] rounded-card border border-line bg-paper p-6 text-ink shadow-[0_30px_60px_-30px_rgba(33,44,38,0.45)] portrait:inset-x-3 portrait:bottom-3 portrait:w-auto"
-          initial={paused ? false : { opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: paused ? 0 : 24 }}
-          transition={{ duration: paused ? 0 : 0.45, ease: [0.16, 1, 0.3, 1] }}
+          exit={{ opacity: 0, y: 24 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         >
           <h2 id="cookie-banner-title" className="text-h4 font-bold">
             We value your privacy

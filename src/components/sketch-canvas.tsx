@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { useAnimationsPaused } from '../hooks/useMotionPreference'
 import { cn } from '../utils/cn'
 
 /**
@@ -189,14 +188,6 @@ interface SketchCanvasProps {
  */
 export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className }: SketchCanvasProps) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const paused = useAnimationsPaused()
-  const motionPaused = useRef(true)
-  const syncFrame = useRef<(() => void) | null>(null)
-
-  useEffect(() => {
-    motionPaused.current = paused
-    syncFrame.current?.()
-  }, [paused])
 
   useEffect(() => {
     const canvas = ref.current
@@ -285,7 +276,7 @@ export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className 
 
     const tick = (now: number) => {
       frame = 0
-      if (disposed || !visible || motionPaused.current || document.hidden) return
+      if (disposed || !visible || document.hidden) return
       const boil = Math.floor((now / 1000) * BOIL_FPS) % BOIL_DRAWINGS
       if (boil !== lastBoil || dirty) {
         lastBoil = boil
@@ -296,9 +287,7 @@ export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className 
     }
 
     const requestDraw = () => {
-      if (disposed || !visible || document.hidden) return
-      if (motionPaused.current) draw(0)
-      else if (!frame) frame = requestAnimationFrame(tick)
+      if (!disposed && visible && !document.hidden && !frame) frame = requestAnimationFrame(tick)
     }
     const sync = () => {
       cancelAnimationFrame(frame)
@@ -306,7 +295,6 @@ export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className 
       dirty = true
       requestDraw()
     }
-    syncFrame.current = sync
     document.addEventListener('visibilitychange', sync)
 
     const img = new Image()
@@ -342,7 +330,7 @@ export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className 
     img.src = src
 
     const onMove = (e: PointerEvent) => {
-      if (motionPaused.current || e.pointerType !== 'mouse') return
+      if (e.pointerType !== 'mouse') return
       const box = canvas.getBoundingClientRect()
       const x = e.clientX - box.left, y = e.clientY - box.top
       mouse = x >= 0 && y >= 0 && x <= box.width && y <= box.height ? [x * dpr, y * dpr] : [-1, -1]
@@ -374,7 +362,6 @@ export default function SketchCanvas({ src, paper, ink, focusX = 0.6, className 
       disposed = true
       img.onload = null
       cancelAnimationFrame(frame)
-      syncFrame.current = null
       document.removeEventListener('visibilitychange', sync)
       resize.disconnect()
       seen.disconnect()

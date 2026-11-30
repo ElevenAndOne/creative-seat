@@ -1,9 +1,7 @@
-import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { InertiaPlugin } from 'gsap/InertiaPlugin'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { motion } from 'motion/react'
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import LinkButton from '../components/link-button'
 import BrandLogo from '../components/brand-logo'
 import Heading from '../components/heading'
@@ -11,12 +9,10 @@ import Paragraph from '../components/paragraph'
 import { heroTiles, logos } from '../content'
 import type { HeroTile } from '../content/sections'
 import { useAmbientVideo } from '../hooks/useAmbientVideo'
-import { useAnimationsPaused } from '../hooks/useMotionPreference'
 import { demoPage } from '../utils/contact'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger, InertiaPlugin)
+gsap.registerPlugin(ScrollTrigger, InertiaPlugin)
 
-const EASE = [0.16, 1, 0.3, 1] as const
 const MARQUEE_FADE = 'linear-gradient(to right, transparent, #000 16.35%, #000 82.69%, transparent)'
 const MARQUEE_MASK = { maskImage: MARQUEE_FADE, WebkitMaskImage: MARQUEE_FADE }
 
@@ -31,17 +27,18 @@ const TILE_COPIES = 3
  * InertiaPlugin lets the speed glide back down to cruising in the new direction.
  *
  * The track holds identical copies of the tiles and is centred, so the
- * server render (and a paused page) shows the middle copy centred and bleeding
+ * server render shows the middle copy centred and bleeding
  * off both edges. The offset wraps within one copy's width, so the loop is
  * seamless either way; off screen the strip stops.
  */
-function HeroTiles({ paused }: { paused: boolean }) {
+function HeroTiles() {
   const root = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
 
-  useGSAP(() => {
+  useEffect(() => {
+    const viewport = root.current
     const el = track.current
-    if (paused || !el) return
+    if (!viewport || !el) return
 
     let copy = el.offsetWidth / TILE_COPIES
     let wrap = gsap.utils.wrap(-copy / 2, copy / 2)
@@ -60,10 +57,8 @@ function HeroTiles({ paused }: { paused: boolean }) {
       state.x = wrap(state.x + state.speed * TILE_SPEED * (deltaMs / 1000))
       setX(state.x)
     }
-    gsap.ticker.add(tick)
-
-    ScrollTrigger.create({
-      trigger: root.current,
+    const trigger = ScrollTrigger.create({
+      trigger: viewport,
       start: 'top bottom',
       end: 'bottom top',
       onToggle: ({ isActive }) => { state.active = isActive },
@@ -79,12 +74,17 @@ function HeroTiles({ paused }: { paused: boolean }) {
         })
       },
     })
+    state.active = trigger.isActive
+    gsap.ticker.add(tick)
 
     return () => {
+      // The inertia tween targets a plain object, so kill it without reverting DOM styles.
+      trigger.kill()
+      gsap.killTweensOf(state)
       gsap.ticker.remove(tick)
       observer.disconnect()
     }
-  }, { scope: root, dependencies: [paused], revertOnUpdate: true })
+  }, [])
 
   return (
     <div ref={root} aria-hidden className="flex w-full justify-center overflow-hidden">
@@ -127,9 +127,8 @@ function Tile({ tile }: { tile: HeroTile }) {
 
 /**
  * A tile's loop. Playback follows visibility (useAmbientVideo), so of the
- * strip's copies only the ones on screen decode; the poster holds the frame
- * until then, and while motion is paused. A tile that doesn't loop plays
- * through each time it comes into view and holds its last frame.
+ * strip's copies only the ones on screen decode. The poster shows until
+ * playback begins. A tile that doesn't loop plays through and holds its last frame.
  */
 function TileVideo({ tile }: { tile: Extract<HeroTile, { kind: 'video' }> }) {
   const playback = useAmbientVideo({ autoPlay: true, loop: tile.loop ?? true, muted: true, playsInline: true, controls: false })
@@ -151,37 +150,29 @@ function TileVideo({ tile }: { tile: Extract<HeroTile, { kind: 'video' }> }) {
  * The section clips the tile row, so the page never scrolls sideways.
  */
 export default function Hero() {
-  const paused = useAnimationsPaused()
-  // Copy rises in just ahead of the logos and tiles.
-  const rise = (delay: number) => ({
-    initial: paused ? false as const : { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: paused ? 0 : 0.7, ease: EASE, delay: paused ? 0 : delay },
-  })
-
   return (
     <section id="hero" className="relative isolate overflow-hidden bg-night py-[var(--section-pad-sm)] text-paper">
       {/* Figma "Channel introduction": centred, 24px apart, headline up to 720px and the line up to 560px. */}
       <div className="mx-auto flex w-full max-w-[var(--container-width)] flex-col items-center gap-xbg pt-xhg text-center portrait:pt-20">
-        <motion.div {...rise(0.05)} className="max-w-[45rem]">
+        <div className="cs-hero-rise max-w-[45rem] [--hero-rise-delay:50ms]">
           <Heading.Display as="h1">
             <span className="block">Increase your</span> brand’s creative capability.
           </Heading.Display>
-        </motion.div>
-        <motion.div {...rise(0.18)} className="max-w-[35rem]">
+        </div>
+        <div className="cs-hero-rise max-w-[35rem] [--hero-rise-delay:180ms]">
           <Paragraph>
             Scale your brand’s content production through a simple subscription to your very own specialised creative team.
           </Paragraph>
-        </motion.div>
-        <motion.div {...rise(0.31)}>
+        </div>
+        <div className="cs-hero-rise [--hero-rise-delay:310ms]">
           <LinkButton href={demoPage} id="hero-book-demo" data-track="book_demo_click" data-track-location="hero" variant="brand">
             Book a demo
           </LinkButton>
-        </motion.div>
+        </div>
       </div>
 
       {/* Client logos: an endless marquee across the full column, fading out at both edges. */}
-      <motion.div {...rise(0.4)} id="clients" className="relative mx-auto w-full max-w-[var(--container-width)] pt-xlg">
+      <div id="clients" className="cs-hero-rise relative mx-auto w-full max-w-[var(--container-width)] pt-xlg [--hero-rise-delay:400ms]">
         <h2 className="sr-only">Creative partner to worldwide brands</h2>
         {/* Figma's Logos mask fades over 16.35% / 82.69%, wider than the
             shared .cs-marquee default, so the stops are set here. */}
@@ -199,12 +190,12 @@ export default function Hero() {
             ))}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Work tiles in an endless strip that follows the page's scroll direction. */}
-      <motion.div {...rise(0.5)} className="pt-xxxbg">
-        <HeroTiles paused={paused} />
-      </motion.div>
+      <div className="cs-hero-rise pt-xxxbg [--hero-rise-delay:500ms]">
+        <HeroTiles />
+      </div>
     </section>
   )
 }

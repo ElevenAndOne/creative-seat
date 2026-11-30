@@ -118,7 +118,11 @@ export type HeroTile =
 const HERO = '/images/hero/v2'
 /** A video tile's poster and its two encodes, by slug. */
 const clip = (slug: string) => ({ poster: `${HERO}/${slug}-poster.avif`, webm: `/videos/hero/${slug}.webm`, mp4: `/videos/hero/${slug}.mp4` })
+// Keep the looping Onvlee tile in the opening view, including on phones.
 export const heroTiles: HeroTile[] = [
+  { kind: 'video', ...clip('sojern'), logo: { src: `${HERO}/sojern-logo.svg`, left: '20.14%', top: '9.26%', width: '59.72%' } },
+  { kind: 'image', src: `${HERO}/piedmont-earth-day.avif` },
+  { kind: 'image', src: `${HERO}/holiday.avif` },
   { kind: 'image', src: `${HERO}/bushnell-golf.avif` },
   { kind: 'image', src: `${HERO}/daniel-wellington.avif` },
   { kind: 'video', ...clip('tfg-money'), loop: false, logo: { src: `${HERO}/tfg-money-logo.svg`, left: '24.16%', top: '10.19%', width: '51.5%' } },
@@ -128,9 +132,6 @@ export const heroTiles: HeroTile[] = [
   { kind: 'image', src: `${HERO}/cherry-time.avif` },
   { kind: 'image', src: `${HERO}/norrsken.avif` },
   { kind: 'image', src: `${HERO}/devroux.avif` },
-  { kind: 'video', ...clip('sojern'), logo: { src: `${HERO}/sojern-logo.svg`, left: '20.14%', top: '9.26%', width: '59.72%' } },
-  { kind: 'image', src: `${HERO}/piedmont-earth-day.avif` },
-  { kind: 'image', src: `${HERO}/holiday.avif` },
 ]
 
 /** Currencies the pricing shows, picked from the visitor's region (see utils/currency). */

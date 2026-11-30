@@ -267,18 +267,6 @@ body {
   transform: none;
 }
 
-/* Keep CSS motion aligned with the shared preference used by React islands. */
-html[data-animations-paused='true'] {
-  scroll-behavior: auto;
-}
-
-html[data-animations-paused='true'] *,
-html[data-animations-paused='true'] *::before,
-html[data-animations-paused='true'] *::after {
-  animation-play-state: paused !important;
-  transition-duration: 0.01ms !important;
-}
-
 /* "Scroll to explore" hint in the project viewer — a Volt dash sweeps along a
    hairline, on repeat. */
 @keyframes cs-hint {
@@ -294,6 +282,18 @@ html[data-animations-paused='true'] *::after {
 
 .cs-hint {
   animation: cs-hint 2.2s var(--ease-glide) infinite;
+}
+
+/* Start the hero entrance on first paint, independent of React hydration. */
+@keyframes cs-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+.cs-hero-rise {
+  animation: cs-hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) var(--hero-rise-delay) backwards;
 }
 
 /* Endless logo marquee (hero client strip): the track holds two identical
@@ -314,8 +314,10 @@ html[data-animations-paused='true'] *::after {
   animation: cs-marquee 45s linear infinite;
 }
 
-.cs-marquee:hover .cs-marquee-track {
-  animation-play-state: paused;
+@media (hover: hover) {
+  .cs-marquee:hover .cs-marquee-track {
+    animation-play-state: paused;
+  }
 }
 
 /* Ink sketches pressed into their card: plus-darker where supported (Safari),

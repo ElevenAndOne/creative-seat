@@ -1,4 +1,4 @@
-import { AnimatePresence, MotionConfig, motion, useAnimate, type Transition } from 'motion/react'
+import { AnimatePresence, motion, useAnimate, type Transition } from 'motion/react'
 import { useEffect, useReducer, useState, type CSSProperties } from 'react'
 import Arrow from '../components/arrow'
 import LinkButton from '../components/link-button'
@@ -8,7 +8,6 @@ import Heading from '../components/heading'
 import Paragraph from '../components/paragraph'
 import { creditServices, pricingPlans } from '../content'
 import { useCurrency } from '../hooks/useCurrency'
-import { useAnimationsPaused } from '../hooks/useMotionPreference'
 import { cn } from '../utils/cn'
 import { demoPage } from '../utils/contact'
 import { formatPrice } from '../utils/price'
@@ -271,11 +270,10 @@ function QuantitySlider({ service, value, onChange }: { service: Service, value:
 
 function ServiceRow({ service, value, onChange }: { service: Service, value: number, onChange: (id: ServiceId, value: number) => void }) {
   const [icon, animate] = useAnimate<HTMLSpanElement>()
-  const paused = useAnimationsPaused()
 
   const set = (next: number) => {
     // Adding a service bounces its chair.
-    if (!paused && !value && next) {
+    if (!value && next) {
       animate(icon.current, { scale: 1.18 }, { duration: 0.12, ease: 'easeOut' }).then(() => animate(icon.current, { scale: 1 }, spring(940, 31)))
     }
     onChange(service.id, next)
@@ -342,12 +340,11 @@ function ChairPile({ placed }: { placed: { id: ServiceId, crop: Crop, slot: numb
 
 function Usage({ used, cap, over }: { used: number, cap: number, over: boolean }) {
   const [figure, animate] = useAnimate<HTMLDivElement>()
-  const paused = useAnimationsPaused()
 
   // Going over the seat's credits shakes the figure, once.
   useEffect(() => {
-    if (over && !paused) animate(figure.current, { x: [0, -8, 8, -5, 4, 0] }, { duration: 0.4, ease: IN_OUT })
-  }, [over, paused, animate, figure])
+    if (over) animate(figure.current, { x: [0, -8, 8, -5, 4, 0] }, { duration: 0.4, ease: IN_OUT })
+  }, [over, animate, figure])
 
   // The figure is sized to fit the panel: Figma's 88px where there's room, and
   // smaller as the digits grow or the panel narrows (ems are per character).
@@ -417,11 +414,6 @@ function OverNote({ overBy, seatName, next, onUpgrade }: { overBy: number, seatN
  * the Figma prototype (Creative Seat — Website, node 79:3347).
  */
 export default function CreditCalculator() {
-  const paused = useAnimationsPaused()
-  return <MotionConfig reducedMotion={paused ? 'always' : 'never'}><Calculator /></MotionConfig>
-}
-
-function Calculator() {
   const [state, dispatch] = useReducer(reducer, initialState)
   const currency = useCurrency()
 

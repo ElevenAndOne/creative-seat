@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { useAnimationsPaused } from './useMotionPreference'
 
 type AmbientOptions = {
   autoPlay: boolean
@@ -27,7 +26,6 @@ type AmbientOptions = {
  */
 export function useAmbientVideo({ autoPlay, loop, muted, playsInline, controls }: AmbientOptions) {
   const ref = useRef<HTMLVideoElement>(null)
-  const paused = useAnimationsPaused()
 
   // Reflect `muted` to the property, not just the attribute, or playback is
   // blocked even though the markup says muted.
@@ -38,7 +36,7 @@ export function useAmbientVideo({ autoPlay, loop, muted, playsInline, controls }
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (!autoPlay || paused) {
+    if (!autoPlay) {
       el.pause()
       return
     }
@@ -63,7 +61,7 @@ export function useAmbientVideo({ autoPlay, loop, muted, playsInline, controls }
       document.removeEventListener('visibilitychange', syncPlayback)
       el.pause()
     }
-  }, [autoPlay, paused])
+  }, [autoPlay])
 
   return {
     ref,

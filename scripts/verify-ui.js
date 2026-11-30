@@ -14,7 +14,7 @@ async page => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 
   await page.goto('http://localhost:3000/')
-  await page.evaluate(() => { sessionStorage.removeItem('cs-motion-paused'); localStorage.setItem('cs-consent', 'denied') })
+  await page.evaluate(() => localStorage.setItem('cs-consent', 'denied'))
   await page.reload()
   await hydrated('#header-menu')
   await page.keyboard.press('Tab')
@@ -57,10 +57,10 @@ async page => {
   await slider.focus()
   await page.keyboard.press('ArrowRight')
   assert(await slider.inputValue() === '1', 'Calculator range must respond to keyboard')
-  assert(await page.getByText('3 of 60 credits used', { exact: true }).count() === 1, 'Calculator must update its accessible total')
-  await page.getByRole('button', { name: 'Reset mix' }).click()
-  assert(await slider.inputValue() === '0', 'Reset must clear the creative mix')
-  record('Calculator keyboard total and reset')
+  assert(await page.getByText('2 of 60 credits used', { exact: true }).count() === 1, 'Calculator must update its accessible total')
+  await page.keyboard.press('ArrowLeft')
+  assert(await slider.inputValue() === '0', 'Calculator range must clear the selection with the keyboard')
+  record('Calculator keyboard quantity and total')
 
   await page.locator('#work').scrollIntoViewIfNeeded()
   const card = page.locator('[id^="work-card-"]').first()
@@ -134,15 +134,22 @@ async page => {
   await page.locator('#book-date:enabled').waitFor()
   record('Stalled calendar times out and retries successfully')
 
-  await page.goto('http://localhost:3000/')
-  await page.getByRole('button', { name: 'Pause animations', exact: true }).click()
-  assert(await page.evaluate(() => document.documentElement.dataset.animationsPaused) === 'true', 'User pause must reach the document')
-  await page.reload()
-  await page.getByRole('button', { name: 'Resume animations', exact: true }).waitFor()
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await page.getByRole('button', { name: 'Reduced motion on', exact: true }).waitFor()
-  assert(await page.evaluate(() => [...document.querySelectorAll('video')].every(video => video.paused)), 'Reduced motion must pause ambient videos')
-  record('Motion pause persists and OS preference pauses videos')
+  await page.evaluate(() => sessionStorage.setItem('cs-motion-paused', 'true'))
+  await page.goto('http://localhost:3000/')
+  await page.mouse.move(5, 5)
+  await page.waitForFunction(() => [...document.querySelectorAll('#hero video')].some(video =>
+    video.currentSrc.includes('/onvlee.') && !video.paused && video.currentTime > 0.2,
+  ))
+  assert(await page.locator('#hero .cs-marquee-track').evaluate(track =>
+    getComputedStyle(track).animationPlayState === 'running',
+  ), 'Hero marquee must play with a legacy pause and reduced-motion preference')
+  await page.locator('#header-menu').click()
+  assert(await visibleDialog().getByRole('button', { name: /pause animations|resume animations|reduced motion on/i }).count() === 0, 'Menu must omit the old site-wide pause control')
+  await page.keyboard.press('Escape')
+  await visibleDialog().waitFor({ state: 'hidden' })
+  await page.evaluate(() => sessionStorage.removeItem('cs-motion-paused'))
+  record('Hero autoplays with a legacy pause and reduced-motion preference')
 
   await page.evaluate(passed => { window.qualityChecks = passed }, passed)
   console.log(JSON.stringify({ passed }))

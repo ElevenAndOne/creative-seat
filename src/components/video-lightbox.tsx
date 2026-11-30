@@ -1,7 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { motion, useAnimationControls, useIsomorphicLayoutEffect } from 'motion/react'
 import { useRef, useState } from 'react'
-import { useReducedMotion } from '../hooks/useMotionPreference'
+import { useMediaFlag } from '../hooks/useMediaFlag'
 import { cn } from '../utils/cn'
 import { useAmbientVideo } from '../hooks/useAmbientVideo'
 import VideoPlayer from './video-player'
@@ -52,7 +52,7 @@ type Morph = { x: number; y: number; scale: number }
  */
 export default function VideoLightbox({ src, previewSrc, poster, title, cta = 'Watch the showreel', className, id, trackLocation }: VideoLightboxProps) {
   const [open, setOpen] = useState(false)
-  const reduced = useReducedMotion()
+  const reduced = useMediaFlag('(prefers-reduced-motion: reduce)')
   const player = useAnimationControls()
   const backdrop = useAnimationControls()
   const triggerRef = useRef<HTMLButtonElement>(null)
