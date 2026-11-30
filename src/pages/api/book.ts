@@ -90,5 +90,5 @@ export const POST: APIRoute = async ({ request, site }) => {
     return json({ error: 'unavailable' }, 502)
   }
 
-  return json(booked satisfies Booking)
+  return json({ ...booked, confirmed: true } satisfies Booking)
 }

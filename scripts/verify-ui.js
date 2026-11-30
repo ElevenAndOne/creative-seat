@@ -1,19 +1,27 @@
 // Run with Playwright CLI's `run-code` command against a local dev server.
-// Every booking POST is mocked; this script never creates a real booking.
+// Booking POSTs are mocked and analytics requests are blocked.
 async page => {
   const assert = (condition, message) => { if (!condition) throw new Error(message) }
   const passed = []
   const record = name => passed.push(name)
   const hydrated = selector => page.waitForFunction(selector => !document.querySelector(selector)?.closest('astro-island')?.hasAttribute('ssr'), selector)
   const visibleDialog = () => page.getByRole('dialog')
+  const leadEvents = () => page.evaluate(() => window.dataLayer.filter(entry => entry?.event === 'generate_lead'))
+  const bookingFields = { firstName: 'Alex', lastName: 'Demo', email: 'alex@example.com', phone: '+27 82 123 4567', company: 'Example Studio', role: 'Marketing lead' }
+  const fillBooking = async () => {
+    for (const [id, value] of Object.entries(bookingFields)) await page.locator(`#book-${id}`).fill(value)
+  }
   const first = '2026-11-10T07:00:00.000Z'
   const second = '2026-11-10T07:30:00.000Z'
   const free = { timeZone: 'Africa/Johannesburg', slots: [{ start: first, free: true }, { start: second, free: true }] }
+  const campaign = { utm_source: 'newsletter', utm_medium: 'email', utm_campaign: 'demo', utm_term: 'studio', utm_content: 'header' }
+  await page.route('https://**/*', route => route.abort())
   await page.route('**/api/book', route => route.fulfill({ status: 503, json: { error: 'unavailable' } }))
   await page.route('**/api/slots', route => route.fulfill({ json: free }))
   await page.emulateMedia({ reducedMotion: 'no-preference' })
 
-  await page.goto('http://localhost:3000/')
+  const campaignQuery = Object.entries(campaign).map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join('&')
+  await page.goto(`http://localhost:3000/?${campaignQuery}`)
   await page.evaluate(() => localStorage.setItem('cs-consent', 'denied'))
   await page.reload()
   await hydrated('#header-menu')
@@ -94,7 +102,7 @@ async page => {
   await page.locator('#book-date:enabled').waitFor()
   await page.getByRole('button', { name: 'Book my demo' }).click()
   assert(await page.locator('#book-firstName').evaluate(el => el === document.activeElement), 'Validation must focus first required field')
-  for (const [id, value] of Object.entries({ firstName: 'Alex', lastName: 'Demo', email: 'alex@example.com', phone: '+27 82 123 4567', company: 'Example Studio', role: 'Marketing lead' })) await page.locator(`#book-${id}`).fill(value)
+  await fillBooking()
   assert(await page.locator('#book-firstName').getAttribute('maxlength') === '60', 'Name length must match server')
   assert(await page.locator('#book-phone').getAttribute('maxlength') === '40', 'Phone length must match server')
   await page.locator('#book-date').click()
@@ -121,7 +129,28 @@ async page => {
   await confirmation.waitFor()
   assert(await confirmation.evaluate(el => el === document.activeElement), 'Success must focus confirmation')
   assert(await page.getByText('This preview does not send', { exact: false }).isVisible(), 'Sample must not claim an invite was sent')
+  assert((await leadEvents()).length === 0, 'Failures, conflicts and samples must never count as leads')
   record('Booking all-busy, recovery, validation, submission failure, conflict and sample confirmation')
+
+  await page.unroute('**/api/book')
+  let bookingUtm
+  await page.route('**/api/book', route => {
+    bookingUtm = route.request().postDataJSON().utm
+    return route.fulfill({ json: { start: second, end: '2026-11-10T08:00:00.000Z', confirmed: true } })
+  })
+  await page.reload()
+  await page.locator('#book-date:enabled').waitFor()
+  await fillBooking()
+  await page.locator('#book-date').click()
+  await page.getByRole('button', { name: 'Tuesday 10 November', exact: true }).click()
+  await page.locator('#book-slot').click()
+  await visibleDialog().locator('button[aria-pressed="false"]:enabled').first().click()
+  await page.getByRole('button', { name: 'Book my demo' }).click()
+  await confirmation.waitFor()
+  assert(Object.entries(campaign).every(([key, value]) => bookingUtm?.[key] === value), 'Landing page UTMs must reach the booking request')
+  const events = await leadEvents()
+  assert(events.length === 1 && events[0].form === 'book_demo' && Object.keys(events[0]).length === 2, 'Confirmed booking must emit one lead event with only the form identifier')
+  record('Confirmed booking sends campaign attribution and emits one lead event')
 
   await page.unroute('**/api/slots')
   await page.route('**/api/slots', () => {})

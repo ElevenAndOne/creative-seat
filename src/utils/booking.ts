@@ -57,6 +57,8 @@ export function campaign(): Utm {
 export type Booking = {
   start: string
   end: string
+  /** Set after Zapier accepts the booking. */
+  confirmed?: true
   /** Dev only, with no Zapier webhook set: nothing was sent. */
   sample?: boolean
 }

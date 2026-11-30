@@ -121,7 +121,7 @@ export function useBookingForm() {
       const result = await requestBooking({ ...details, start: slot!, timeZone: visitorTimeZone(), utm: campaign() })
       if (!mounted.current) return
       setBooking(result)
-      track('generate_lead', { form: 'book_demo' })
+      if (result.confirmed === true) track('generate_lead', { form: 'book_demo' })
     } catch (error: unknown) {
       if (!mounted.current) return
       const code = error instanceof BookingError ? error.code : 'unavailable'
