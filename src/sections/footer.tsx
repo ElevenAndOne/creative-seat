@@ -3,7 +3,7 @@ import Container from '../components/container'
 import Wordmark from '../components/wordmark'
 import { socials } from '../content'
 import { demoPage } from '../utils/contact'
-import { footerNavigation } from '../content/navigation'
+import { footerNavigation, legalNavigation } from '../content/navigation'
 
 /** Hit areas reach 40px tall (and at least 40 wide) through padding that matching negative margins cancel, so the type sits exactly where Figma puts it. */
 const HIT = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-paper'
@@ -12,7 +12,8 @@ const LINK = `-mx-2 -my-3 px-2 py-3 text-p-xs text-paper underline-offset-4 tran
 /**
  * Footer on Ink, Paper type at 12/16, as the Figma file sets it: the wordmark
  * with the site links, a Paper-30% hairline and the social icons along the top;
- * under a Paper-30% rule, the "a product of 11&1" credit and the copyright; then
+ * under a Paper-30% rule, the "a product of 11&1" credit, then the legal links
+ * and the copyright; then
  * the wordmark again, the full column wide at 15%, fading downwards and cropped
  * at the footer's foot. Wraps on phones.
  */
@@ -68,7 +69,14 @@ export default function SiteFooter() {
             <img src="/images/brands/11and1.svg" alt="11&1" width={40} height={16} className="h-4 w-auto" />
             <span className="text-p-xs">A product of 11&amp;1</span>
           </div>
-          <p className="text-p-xs">© {new Date().getFullYear()} Creative Seat. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-4 landscape:flex-col landscape:items-start">
+            <nav className="flex flex-wrap items-center gap-x-4 gap-y-6" aria-label="Legal">
+              {legalNavigation.map(({ id, href, label }) => (
+                <a key={id} href={href} id={`footer-legal-${id}`} data-track="nav_click" data-track-location="footer_legal" className={LINK}>{label}</a>
+              ))}
+            </nav>
+            <p className="text-p-xs">© {new Date().getFullYear()} Creative Seat. All rights reserved.</p>
+          </div>
         </div>
 
         {/* Figma crops the gradient wordmark to its top 1025:94, at 15%, so it runs off the footer's foot. */}

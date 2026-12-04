@@ -12,3 +12,10 @@ export const footerNavigation = [
   { id: 'resources', label: 'FAQs', href: '/#resources' },
   { id: 'pricing', label: 'Pricing', href: '/#pricing' },
 ] as const
+
+/** The legal pages (src/pages/*.md), linked from the footer's bottom row and from each other. */
+export const legalNavigation = [
+  { id: 'privacy', label: 'Privacy Policy', href: '/privacy-policy' },
+  { id: 'terms', label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { id: 'refunds', label: 'Refund Policy', href: '/refund-policy' },
+] as const

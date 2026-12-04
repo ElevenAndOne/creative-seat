@@ -47,10 +47,12 @@ creative-seat/
     ├── pages/
     │   ├── index.astro         # the home page (/) — composes the sections
     │   ├── book-a-demo.astro   # /book-a-demo — booking screen + the call's agenda
+    │   ├── privacy-policy.md, terms-and-conditions.md, refund-policy.md  # legal pages — plain Markdown on layouts/legal.astro
     │   └── api/                # slots.ts (GET availability), book.ts (POST a booking) — on-demand
     ├── server/           # server-only: slot generation, the calendar API client, the Zapier hand-off
     ├── layouts/
-    │   └── base.astro    # <html>/<head>: title, description, favicon, fonts, index.css
+    │   ├── base.astro    # <html>/<head>: title, description, favicon, fonts, index.css
+    │   └── legal.astro   # the legal pages: header, title + effective date, Markdown body, links to the other policies
     ├── sections/         # one React component per page section
     ├── components/
     │   ├── base/         # Section, Polymorphic

@@ -43,6 +43,9 @@ ${faqItems.map(({ question, answer }) => `### ${question}\n\n${answer}`).join('\
 - [Pricing](${url('#pricing')})
 - [FAQ](${url('#resources')})
 - [Book a demo](${new URL(demoPage, site).href}) — pick a 30-minute video call with the studio, or email ${contact.email}
+- [Privacy Policy](${new URL('/privacy-policy', site).href})
+- [Terms & Conditions](${new URL('/terms-and-conditions', site).href})
+- [Refund Policy](${new URL('/refund-policy', site).href})
 `
   return new Response(body, { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } })
 }

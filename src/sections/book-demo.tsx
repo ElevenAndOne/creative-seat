@@ -84,6 +84,9 @@ export default function BookDemo() {
                   <button type="submit" className={cn(pillClass('primary', true), 'mt-8 disabled:cursor-not-allowed disabled:opacity-70')} disabled={sending || !ready} aria-busy={sending} aria-describedby="book-form-guidance">
                     <span>{sending ? 'Booking…' : calendar.status === 'loading' ? 'Loading times…' : !ready ? 'No times available' : 'Book my demo'}</span>
                   </button>
+                  <p className="mt-3 text-p-xs text-muted">
+                    We’ll use your details to arrange your demo, as set out in our <a href="/privacy-policy" id="book-privacy-policy" className="underline underline-offset-4 hover:no-underline">Privacy Policy</a>.
+                  </p>
                 </fieldset>
 
                 {/* Honeypot: hidden from people and assistive tech; bots fill it in. */}

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 
 /** Every page on the site. Add new routes here. */
-const PAGES = ['/', '/book-a-demo']
+const PAGES = ['/', '/book-a-demo', '/privacy-policy', '/terms-and-conditions', '/refund-policy']
 
 export const GET: APIRoute = ({ site }) => {
   const lastmod = new Date().toISOString().slice(0, 10)

@@ -1,0 +1,51 @@
+---
+import BaseLayout from './base.astro'
+import SiteHeader from '../sections/header'
+import SiteFooter from '../sections/footer'
+import { legalNavigation } from '../content/navigation'
+
+/**
+ * Layout for the Markdown legal pages in src/pages (privacy, terms, refunds).
+ * Each page's frontmatter gives its `title`, `description` and `effective`
+ * date; the body is plain Markdown, styled by `.legal-prose` in index.css.
+ * Static: only the header hydrates.
+ */
+interface Props {
+  frontmatter: {
+    title: string
+    description: string
+    effective: string
+  }
+}
+
+const { title, description, effective } = Astro.props.frontmatter
+const others = legalNavigation.filter(({ href }) => href !== Astro.url.pathname.replace(/\/$/, ''))
+---
+
+<BaseLayout title={`${title} — Creative Seat`} description={description}>
+  <SiteHeader client:load />
+  <main id="main-content" tabindex="-1">
+    <!-- Top padding clears the fixed header pill, as on the booking page. -->
+    <article class="mx-auto w-full max-w-[var(--container-width)] pb-[var(--section-pad)]" style={{ paddingTop: 'calc(4.75rem + var(--section-pad-md))' }}>
+      <header class="max-w-[44rem] border-b border-line pb-8">
+        <p class="text-eyebrow font-semibold uppercase text-muted">Legal</p>
+        <h1 class="mt-3 font-serif text-display font-normal">{title}</h1>
+        <p class="mt-4 text-p-sm text-muted">Effective date: {effective}</p>
+      </header>
+
+      <div class="legal-prose mt-8 max-w-[44rem]">
+        <slot />
+      </div>
+
+      <nav aria-label="Other policies" class="mt-12 max-w-[44rem] border-t border-line pt-6">
+        <p class="text-p-sm text-muted">Other policies</p>
+        <ul class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-ui font-semibold">
+          {others.map(({ id, href, label }) => (
+            <li><a href={href} id={`legal-${id}`} class="underline underline-offset-4 hover:no-underline">{label}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </article>
+  </main>
+  <SiteFooter />
+</BaseLayout>

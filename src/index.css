@@ -450,3 +450,63 @@ body {
   --column-max-width: calc((100% - var(--total-gap)) / (var(--columns-count, 3) + 1));
   --width: min(100%, max(var(--max-width, 14rem), var(--column-max-width)));
 }
+
+/* =============================================================================
+   Legal pages (layouts/legal.astro) — the Markdown body of the privacy, terms
+   and refund pages, on the site's type ramp: Golos headings at H3, body at
+   Body/Medium, links underlined in Ink.
+   ========================================================================== */
+.legal-prose {
+  font-size: var(--text-p-md);
+  line-height: var(--text-p-md--line-height);
+}
+
+.legal-prose > * + * {
+  margin-top: 1rem;
+}
+
+.legal-prose h2 {
+  margin-top: 2.5rem;
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  font-weight: var(--font-weight-bold);
+  scroll-margin-top: 6rem;
+}
+
+.legal-prose h2 + * {
+  margin-top: 0.75rem;
+}
+
+.legal-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+
+.legal-prose li + li {
+  margin-top: 0.5rem;
+}
+
+.legal-prose li::marker {
+  color: var(--color-muted);
+}
+
+.legal-prose strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.legal-prose a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
+.legal-prose a:hover {
+  text-decoration: none;
+}
+
+.legal-prose code {
+  font-size: 0.9em;
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--color-chalk);
+}
