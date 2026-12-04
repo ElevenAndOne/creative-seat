@@ -72,7 +72,7 @@ We may suspend or terminate your access to Creative Seat for misuse of the servi
 
 ## 12. Governing law and dispute resolution
 
-These Terms are governed by the laws of the Republic of South Africa. The parties will first attempt to resolve any dispute arising from these Terms through good-faith negotiation. If a dispute is not resolved within 14 days, it will be subject to the exclusive jurisdiction of the courts of Cape Town, South Africa.
+These Terms are governed by the laws of the Republic of South Africa. The parties will first attempt to resolve any dispute arising from these Terms through good-faith negotiation. If a dispute is not resolved within 14 days, it will be subject to the exclusive jurisdiction of the courts of Port Elizabeth, South Africa.
 
 ## 13. Severability
 

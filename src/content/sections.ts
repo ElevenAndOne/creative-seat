@@ -256,5 +256,5 @@ export const demoAgenda = [
 
 /** The studio inbox — offered when online booking can't go through, and in llms.txt. */
 export const contact = {
-  email: 'trystin@11and1.com',
+  email: 'info@creativeseat.ai',
 }
